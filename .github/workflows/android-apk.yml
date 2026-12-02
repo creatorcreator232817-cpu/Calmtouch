@@ -29,7 +29,7 @@ jobs:
           gradle-version: 8.9
 
       - name: Extract Android project
-        run: unzip -q CalmTouch-Android-Project-with-APK-Build(4).zip
+        run: unzip -q 'CalmTouch-Android-Project-with-APK-Build(4).zip'
 
       - name: Build APK
         working-directory: CalmTouch-Android
@@ -39,6 +39,4 @@ jobs:
         with:
           name: CalmTouch-debug-apk
           path: CalmTouch-Android/app/build/outputs/apk/debug/app-debug.apk
-          
-          
           
