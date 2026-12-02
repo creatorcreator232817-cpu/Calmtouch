@@ -28,8 +28,16 @@ jobs:
         with:
           gradle-version: 8.9
 
-      - name: Extract Android project
-        run: unzip -q 'CalmTouch-Android-Project-with-APK-Build(4).zip'
+      - name: Find and extract Android project
+        run: |
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*CalmTouch*.zip' | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: No CalmTouch ZIP found in repository root."
+            ls -la
+            exit 1
+          fi
+          echo "Using ZIP: $ZIP_FILE"
+          unzip -q "$ZIP_FILE"
 
       - name: Build APK
         working-directory: CalmTouch-Android
