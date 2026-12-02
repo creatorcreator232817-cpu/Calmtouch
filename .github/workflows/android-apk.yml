@@ -32,19 +32,27 @@ jobs:
         run: |
           ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*CalmTouch*.zip' | head -n 1)
           if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: No CalmTouch ZIP found in repository root."
-            ls -la
+            echo "No CalmTouch ZIP found"
             exit 1
           fi
-          echo "Using ZIP: $ZIP_FILE"
           unzip -q "$ZIP_FILE"
 
+      - name: Locate project folder
+        run: |
+          PROJECT_DIR=$(find . -name settings.gradle.kts -printf '%h\n' | head -n 1)
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Could not find settings.gradle.kts"
+            find . -maxdepth 4 -type f
+            exit 1
+          fi
+          echo "Project folder: $PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
       - name: Build APK
-        working-directory: CalmTouch-Android
-        run: gradle :app:assembleDebug
+        run: gradle -p "$PROJECT_DIR" :app:assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
           name: CalmTouch-debug-apk
-          path: CalmTouch-Android/app/build/outputs/apk/debug/app-debug.apk
+          path: '**/app/build/outputs/apk/debug/app-debug.apk'
           
